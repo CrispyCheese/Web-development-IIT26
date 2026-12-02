@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Menu and Flexbox</title>
+<style>
+body {
+	font-family: "Oswald", "Grotesque" "sans-serif"
+}
+.sidenav {
+	width: 140px;
+	position: fixed;
+	z-index: 1;
+	top: 20px;
+	left: 10px;
+	background: #0A2263;
+	overflow-x: hidden;
+	padding: 8px, 0;
+}
+.sidenav a {
+	padding: 6px 6px 6px 16px;
+	word-break: break-word;
+	text-decoration: none;
+	font-size: 24px;
+	color: #868787;
+	display: block;
+}
+.sidenav a:hover {
+	color: white;
+}
+.main {
+	margin-left: 150px;
+	font-size: 20px;
+	padding: 0px 10px;
+}
+.container {
+	display: flex;
+	flex: 1;
+	min-width: 1104px;
+	flex-direction: column;
+	justify-content: flex-start;
+	background-color: #0A2263;
+}
+.container div {
+	background-color: white;
+	margin: 0px;
+	padding: 10px;
+	font-size: 18px;
+}
+h1 {
+	color: #0A2263;
+	margin-left: 50px;
+}
+h2 {
+	color: #0A2263;
+	margin-left: 50px;
+}
+</style>
+</head>
+<body>
+
+<div class="sidenav">
+	<a href="#home">Home</a>
+	<a href="#flexbox">Flexbox basics</a>
+	<a href="#contact">Contact</a>
+</div>
+
+<div class="main">
+		<section id="home">
+			<h1>Menu and flexbox</h1>
+		</section>
+		
+		<div class="container">
+			<div><p>On this page I'll showcase and talk about making a menu and using flexbox.<br>Sidebar is used to create the floating menu on left side and the flexbox is used for layout of the main content.</p></div>
+			<div><img src="https://tikkurilanlukio.vantaa.fi/sites/default/files/styles/hero_xl/public/image/Tikkurilan%20lukio.jpg?h=87dbfc43&itok=kbbGZcYd"/></div>
+			<section id="flexbox">
+				<div><h2>Basics of Flexbox</h2>
+					<p>To begin you create a container element which must have property "display: flex".<br>
+						Using flexbox you can configure the containers either side by side as row of boxes or vertically as a column like I've done. The starting words, the picture above and this text are all in different flexbox containers.<br>
+						Using "flex-direction: column" Makes the containeres stack vertically and using "row" aligns them side by side horizontally.<br>
+						With "flex-wrap" you can make the flexbox layout change depending on set conditions like from 4 column row to 2 column row on a phone screen<br>
+						To align flex items in the main flexbox in a way that you want you can use "justify-content" with values "center" for alignment in the middle, "flex-start" to align at the beginning of the element
+						and "flex-end" to align them with the end of the flex element. You can also space them evenly within <br>
+						</p>
+					</div>
+			</section>
+			<section id="contact">	
+				<div><p>During the creation of this page I've only dipped my toe into the deep pool of web design. I still have a lot to learn if you want to get in contact send me an e-mail.<br>
+					<a href="mailto:juuso.reunamo@student.lab.fi">juuso.reunamo@student.lab.fi</a></p>
+					</div>
+			</section>
+</body>
+</html>

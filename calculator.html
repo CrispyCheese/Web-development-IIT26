@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Calculators</title>
+    <style>
+        .calculator-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 18px;
+        }
+        .calculator-column{
+            display:flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 18px;
+        }
+        input [type="number"] {
+            width: 55px;
+            padding: 4px;
+            font-size: 18px;
+        }
+        .calc2-input {
+            width:  150px;
+            text-align: left;
+        }
+        .calc2-resultLine {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        select {
+            padding: 4px;
+            font-family: 18px;
+        }
+        .radio-options {
+            margin: 10px;
+            line-height: normal;
+        }
+        .step-button {
+            padding: 3px 8px;
+            font-weight: bold;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+
+
+    </style>
+</head>
+<body>
+    <h1>Calculators</h1>
+    
+    <h2>Calculator with text box and dropdown list</h2>
+    <div class="calculator-row">
+        <input type="text" id="c1num1" value="0">
+        <select name="operator" id="operator-c1">
+            <option value="+">+</option>
+            <option value="-">-</option>
+            <option value="*">*</option>
+            <option value="/">/</option>
+        </select>
+        <input type="text" id="c1num2" value="1">
+        <button onclick=calculateAndShow_C1()>=</button>
+        <span id="c1result">Press to show the result</span>
+        </div> 
+        
+    </div>
+    
+    <h2>Calculator with text box and option buttons</h2>
+    <div class="calculator-column">
+        <input type="text" id="c2num1" class="calc2-input" value="0">
+        <div class="radio-options">
+            <input type="radio" id="+" name="operator-c2" value="+">
+            <label for="+">Addition</label><br>
+            <input type="radio" id="-" name="operator-c2" value="-">
+            <label for="-">Subtraction</label><br>
+            <input type="radio" id="*" name="operator-c2" value="*">
+            <label for="*">Multiplication</label><br>
+            <input type="radio" id="/" name="operator-c2" value="/">
+            <label for="/">Division</label><br>
+        </div>
+        <input type="text" id="c2num2" class="calc2-input" value="1">
+        <div class="calc2-resultLine">
+            <button onclick=calculateAndShow_C2()>=</button>
+            <span id="c2result">Press to show the result</span>
+        </div>
+        
+    </div>
+
+    <h2>Calculator with text box and increment/decrement buttons</h2>
+    <div class="calculator-row">
+        <button class="step-button" onclick="changeValue('c3num1', -1)">▼</button>
+        <input type="text" id="c3num1" value="0" readonly>
+        <button class="step-button" onclick="changeValue('c3num1', +1)">▲</button>
+        <select name="operator" id="operator-c3">
+            <option value="+">+</option>                
+            <option value="-">-</option>
+            <option value="*">*</option>
+            <option value="/">/</option>
+        </select>
+        <button class="step-button" onclick="changeValue('c3num2', -1)">▼</button>
+        <input type="text" id="c3num2" value="0" readonly>
+        <button class="step-button" onclick="changeValue('c3num2', +1)">▲</button>
+        <button onclick=calculateAndShow_C3()>=</button>
+        <span id="c3result">Press to show the result</span>
+    </div>
+    <script>
+        function changeValue(inputId, amount) {
+            const input = document.getElementById(inputId)
+            var currentValue = parseInt(input.value) || 0;
+            input.value = currentValue + amount;
+        }
+
+        function runCalc(num1, num2, operator, targetSpan) {
+            switch(operator) {
+                case '+' : return Number((num1 + num2).toFixed(5));
+                case '-' : return Number((num1 - num2).toFixed(5));
+                case '*' : return Number((num1 * num2).toFixed(5));
+                case '/' : 
+                    if (num2 == 0) {
+                        targetSpan.textContent = "Error division with 0"
+                        return null;
+                    }
+                    return Number((num1 / num2).toFixed(5));
+            }
+        }
+
+        function calculateAndShow_C1() {
+            const num1 = parseFloat(document.getElementById('c1num1').value);
+            const num2 = parseFloat(document.getElementById('c1num2').value);
+            const operator = document.getElementById('operator-c1').value;
+            const resultSpan = document.getElementById('c1result');
+
+            if (isNaN(num1) || isNaN(num2)) {
+                resultSpan.textContent = "Input  numbers"
+            }
+            var result = runCalc(num1, num2, operator, resultSpan);
+            if (result !== null) {
+                resultSpan.textContent = result;
+            }
+
+
+        }
+        function calculateAndShow_C3() {
+            const num1 = parseFloat(document.getElementById('c3num1').value);
+            const num2 = parseFloat(document.getElementById('c3num2').value);
+            const operator = document.getElementById('operator-c3').value;
+            const resultSpan = document.getElementById('c3result');
+
+            var result = runCalc(num1, num2, operator, resultSpan);
+            if (result !== null) {
+                resultSpan.textContent = result;
+            }
+        }
+        function calculateAndShow_C2() {
+            const num1 = parseFloat(document.getElementById('c2num1').value);
+            const num2 = parseFloat(document.getElementById('c2num2').value);
+            const operator = document.querySelector('input[name="operator-c2"]:checked');
+            const resultSpan = document.getElementById('c2result');
+
+            if (isNaN(num1) || isNaN(num2)) {
+                resultSpan.textContent = "Input numbers"
+            }
+            if (!operator) {
+                resultSpan.textContent = "Choose an operator"
+            }
+            var result = runCalc(num1, num2, operator.value, resultSpan);
+            if (result !== null) {
+                resultSpan.textContent = result;
+            }
+        }
+    </script>
+
+</body>

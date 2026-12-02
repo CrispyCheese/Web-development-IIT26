@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>PIC - The Personal Identity Code</title>
+    <style>
+        body {
+            background-color: rgb(65, 110, 160);
+            display: flex;
+            justify-content: center;
+            align-items: center;     
+        }
+        .layout-column{
+            display:flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            width: 450px;
+            gap: 0px;
+            padding: 5px;
+            font-size: 18px;
+            background-color: white;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 18px;
+        }
+        .radio-options {
+            margin: 5px;
+            line-height: normal;
+        }
+        .date-input {
+            width:  50px;
+            text-align: right;
+            padding: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-column">
+        <h1>Personal Identity Code</h1>
+        <h2>Verify PIC code</h2>
+        <p>Input a personal identity code</p>
+        <div class="input-row">
+            <input type="text" id="pic-verification" placeholder="ddmmyy-123x">
+            <button onclick="verifyPIC()">Check</button>
+        </div>
+        <h2>Generate PIC code</h2>
+        <p>Day (01-31) - Month (01-12) - Year (1800-2099) - Gender</p>
+        <div class="input-row">
+            <input type="text" class="date-input" id="pic-day" maxlength="2" placeholder="01">
+            <input type="text" class="date-input" id="pic-month" maxlength="2" placeholder="01">
+            <input type="text" class="date-input" id="pic-year" maxlength="4" placeholder="1992">
+            <div class="radio-options">
+                <input type="radio" id="male" name="operator-pic" value="male">
+                <label for="male">Man</label><br>
+                <input type="radio" id="female" name="operator-pic" value="female">
+                <label for="female">Woman</label><br>
+            </div>
+        </div>
+        <button onclick="generatePIC()">Generate personal identity code</button>
+    </div>
+    <script>
+        function verifyPIC(){
+            let picInput = document.getElementById("pic-verification").value;
+            if (picInput.length === 11){
+                let invalidMessage = "Invalid PIC code";
+                let divider = checkDiv(picInput.charAt(6));
+                if (divider === null){
+                    invalidMessage += ", invalid divider character";
+                }
+                let yearDigits = checkYearLastdigits(picInput.slice(4,6));
+                if (yearDigits === null){
+                    invalidMessage += ", invalid year digits";
+                }
+                let leapYr = isItLeap(parseInt(divider + yearDigits))
+                let month = checkMonth(picInput.slice(2, 4));
+                if (month === null){
+                    invalidMessage += ", invalid month digits";
+                    alert(invalidMessage);
+                    document.getElementById("pic-verification").value = "";
+                    return;
+                }
+                let day = checkDay(picInput.slice(0, 1), month, leapYr);
+                if (day === null){
+                    invalidMessage += ",invalid day"
+                    alert(invalidMessage + "!");
+                    document.getElementById("pic-verification").value = "";
+                    return;
+                }
+                let gender = checkNumber(picInput.slice(7, 10))
+                if (gender === null){
+                    alert("Invalid PIC, order number incorrect!");
+                    document.getElementById("pic-verification").value = "";
+                    return;
+                }
+                if (calculateVerifier(day, picInput.slice(2,4), (divider + yearDigits), picInput.slice(7, 10)) == picInput.charAt(10)){
+                    alert("Invalid PIC, verifying character incorrect!");
+                    document.getElementById("pic-verification").value = "";
+                    return;
+                } else{
+                    alert("Valid Identity code of a " + gender + " aged " +getAge(parseInt(divider + yearDigits), (month[1] + 1, parseInt(day))));
+                    document.getElementById("pic-verification").value = "";
+                    return;
+                }
+            } else{
+                alert("Invalid input input the full code of 10 characters");
+                return;
+            }
+        }
+        function getAge(Pyear, Pmonth, Pday){
+            const today = new Date();
+            const currentDay = today.getDate();        
+            const currentMonth = today.getMonth(); 
+            const currentYear = today.getFullYear();
+            let age = currentYear - Pyear;
+            if (currentMonth < Pmonth || (currentMonth === Pmonth && currentDay < Pday)) {
+                age--;
+            }
+            return age;
+        }
+
+        function calculateVerifier(Pday,Pmonth,Pyear,Pnumber){
+            const VERIFIERS = "0123456789ABCDEFHJKLMNPRSTUVWXY";
+            startNum = parseInt(Pday + Pmonth + Pyear + Pnumber);
+            div = startNum / 31;
+            indexNum = (div - Math.floor(div)) * 31;
+            verifier = VERIFIERS.charAt(Math.round(indexNum));
+            return verifier;
+        }
+
+        function checkNumber(Pnumber){
+            if (isNaN(Pnumber.charAt(0)) || isNaN(Pnumber.charAt(1)) || isNaN(Pnumber.charAt(2))){
+                return null;
+            }
+            num = parseInt(Pnumber);
+            if (num % 2 === 0){
+                return "female";
+            }else {
+                return "male";
+            }
+        }
+
+        function checkDiv(dividerChar){
+            const centChars = ["+", "-YXWVU", "ABCDEF"];
+            const centValues = ["18", "19", "20"];
+            centFirst2 = null;
+            for (let index = 0; index < 3; index++){
+                if (centChars[index].indexOf(dividerChar) != -1){
+                    centFirst2 = centValues[index];
+                    break;
+                }
+            }
+            return centFirst2;
+        }
+
+        function checkYearLastdigits(yearOfPIC){
+            let last2 = yearOfPIC;
+            if (isNaN(last2.charAt(0)) || isNaN(last2.charAt(1))){
+                return null;
+            } else {
+                return last2;
+            }
+        }
+
+        function checkMonth(monthOfPIC){
+            let whatMonth = monthOfPIC;
+            let validMonth ;
+            let monthIndex ;
+            if (isNaN(whatMonth.charAt(0)) || isNaN(whatMonth.charAt(1))){
+                validmonth = null;
+            } else{
+                monthIndex = parseInt(whatMonth) - 1;
+                if (monthIndex > 11){
+                    validMonth = null;
+                } else{
+                    validMonth = monthIndex;
+                }
+            }
+            return validMonth;
+        }
+
+        function checkDay(dayOfPIC, monthOfPIC, leapYear){
+            const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            if (isNaN(dayOfPIC.charAt(0)) || isNaN(dayOfPIC.charAt(1))){
+                return null;
+            }
+            maxDays = daysInMonth[monthOfPIC];
+            if ((monthOfPIC === 1 && leapYear === true)){
+                maxdays++
+            }
+            dayValue = parseInt(dayOfPIC);
+            if (dayValue > maxDays){
+                return null
+            } else{
+            return dayOfPIC;
+            }
+        }
+
+        function isItLeap(Pyear){
+            if ((Pyear % 4 === 0 && Pyear % 100 !== 0) || (Pyear % 400 === 0)){
+                return true
+            } else {
+                return false
+            }
+        }
+
+        function generatePIC(){
+            let selectedOption = document.querySelector('input[name="operator-pic"]:checked');
+            if (!selectedOption) {
+                alert("Please select a gender.");
+                return;
+            }
+            let dayInput = document.getElementById("pic-day").value;
+            let monthInput = document.getElementById("pic-month").value;
+            let yearInput = document.getElementById("pic-year").value;
+            if (dayInput.length !== 2 || monthInput.length !== 2 || yearInput.length !== 4){
+                alert("Input date of birth correctly")
+                return;
+            }
+            let correctInputs = verifyInputs(dayInput, monthInput, yearInput);
+            if (correctInputs === false){
+                return;
+            }
+            let dividerChar = getDivider(yearInput.slice(0, 2));
+            let leap = isItLeap(parseInt(yearInput));
+            monthValue = checkMonth(monthInput);
+            if (monthValue === null){
+                alert("Invalid month");
+                return;
+            }
+            dayValue = checkDay(dayInput);
+            if (dayValue === null){
+                alert("Invalid day");
+                return;
+            }
+            let orderNum = getRandomInt(2,898);
+            switch (selectedOption.value){
+                case "male":
+                    if(orderNum % 2 === 0){
+                        orderNum++
+                        
+                    }
+                    break;
+                case "female":
+                    if (orderNum % 2 !== 0){
+                        orderNum++
+                        
+                    }
+                    break;
+            }
+            let orderStr = orderNum.toString()
+            if (orderStr.length === 1){
+                orderStr = "00" + orderStr;
+            } else if(orderStr.length === 2){
+                orderStr = "0" + orderStr;
+            }
+            let verifyer = calculateVerifier(dayInput, monthInput, yearInput.slice(2,4), orderStr);
+            alert("PIC code generated: " + dayInput + monthInput + yearInput.slice(2,4) + dividerChar + orderStr + verifyer)
+            document.getElementById("pic-day").value = "";
+            document.getElementById("pic-month").value = "";
+            document.getElementById("pic-year").value = "";
+            return;
+        }
+
+        function getDivider(PcenturyDigits){
+            const centValues = ["18", "19", "20"];
+            const dividers = ["+", "-", "A"];
+            let divChar = ""
+            for (let i = 0; i < centValues.length; i++){
+                if (centValues[i] === PcenturyDigits){
+                    divChar = dividers[i];
+                    break;
+                }
+            }
+            return divChar;
+        }
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function verifyInputs(Pday, Pmonth, Pyear){
+            let validYear = true;
+            let validMonth = true;
+            let validDay = true;
+            let message = "Invalid";
+            if (isNaN(Pyear.charAt(0)) || isNaN(Pyear.charAt(1)) || isNaN(Pyear.charAt(2)) || isNaN(Pyear.charAt(3))){
+                valiDyear = false;
+                message += ", year"
+            } else if(parseInt(Pyear) < 1800 || parseInt(Pyear) > 2099){
+                validYear = false;
+                message += ", year";
+            }
+            if (isNaN(Pmonth.charAt(0)) || isNaN(Pmonth.charAt(1))){
+                validMonth = false;
+                message += ", month";
+            }else if (parseInt(Pmonth) < 0 || parseInt(Pmonth) > 12){
+                validMonth = false;
+                message += ", month";
+            }
+            if (isNaN(Pday.charAt(0)) || isNaN(Pday.charAt(1))){
+                validDay = false;
+                message += ", day";
+            }else if (parseInt(Pday) < 0 || parseInt(Pday) > 31){
+                validDay = false;
+                message += ", day";
+            }
+            if (validDay === true && validMonth === true && validYear === true){
+                return true;
+            } else {
+                alert(message);
+                return false;
+            }
+            
+        }
+    </script>
+</body>
+</html>

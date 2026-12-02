@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Google Maps iframe</title>
+  <style>
+    .flex-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 18px;
+    }
+    .flex-column{
+      display:flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 18px;
+    }
+    input[type="text"] {
+      width: 150px;
+      padding: 4px;
+      font-size: 16px;
+    }
+    </style>
+</head>
+<body>
+  <h1>Google Maps iframe</h1>
+  <div class="flex-column">
+    <iframe id="googleMaps"
+      src="https://maps.google.com/maps?q=Lab+Lahti&output=embed"
+      width="100%" height="450px" frameborder="0" loading="lazy">
+    </iframe>
+    <h3>Search for a location</h3>
+    <div class="flex-row">
+      <p>Street address:</p>
+      <input type="text" id="address" class="input" placeholder="Street name">
+      <p>City:</p>
+      <input type="text" id="city" class="input" placeholder="City">
+      <button onclick=changeLocation()>Search</button>
+      <span id="message"></span>
+    </div>
+  </div>
+
+  <script>
+    function changeLocation(){
+      const address = document.getElementById('address').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const fullAdress = [address, city].filter(Boolean).join(',');
+      const searchInput = encodeURIComponent(fullAdress)
+      const targetSpan = document.getElementById('message');
+      if (!address && !city){
+        targetSpan.textContent = "Input an adress";
+        return;
+      }
+      document.getElementById('googleMaps').src = `https://maps.google.com/maps?q=${searchInput}&output=embed`;
+      targetSpan.textContent = "";
+      return;
+    }
+  </script>
+</body>
+</html>

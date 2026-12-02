@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Loop tasks</title>
+    <style>
+        .layout-column{
+            display:flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 18px;
+        }
+        input [type="number"] {
+            width: 55px;
+            padding: 4px;
+            font-size: 18px;
+        }
+        .calculator-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 18px;
+        }
+        .radio-options {
+            margin: 10px;
+            line-height: normal;
+        }
+
+    </style>
+</head>
+<body>  
+    <h1>Loop Tasks</h1>
+    <div class="layout-column">
+        <h2>Options</h2>
+        <div class="radio-options">
+            <input type="radio" id="factorial" name="operator-calculator" value="factorial">
+            <label for="factorial">Factorial</label><br>
+            <input type="radio" id="sum-of-digits" name="operator-calculator" value="sum-of-digits">
+            <label for="sum-of-digits">Sum of digits</label><br>
+            <input type="radio" id="even-and-odd-digits-sum" name="operator-calculator" value="even-and-odd-digits-sum">
+            <label for="even-and-odd-digits-sum">Sums of odd and even digits</label><br>
+        </div>
+        <div class="calculator-row">
+            <p>Input a positive number</p>
+            <input type="number" id="number-input" placeholder="Enter a number">
+            <button onclick="calculateChoice()">Calculate</button>  
+        </div>
+    </div>
+    <script>
+        function calculateChoice() {
+            let selectedOption = document.querySelector('input[name="operator-calculator"]:checked');
+            if (!selectedOption) {
+                alert("Please select an option.");
+                return;
+            }
+            let inputNumber = document.getElementById("number-input").value;
+            if (inputNumber === "" || isNaN(inputNumber) || inputNumber < 0) {
+                alert("Please enter a valid positive number.");
+                document.getElementById("number-input").value = "";
+                return;
+            } else{
+                let number = parseInt(inputNumber);
+                let result;
+                switch (selectedOption.value) {
+                    case "factorial":
+                        result = calculateFactorial(number);
+                        alert(number + "! = " + result);
+                        break;
+                    case "sum-of-digits":
+                        result = calculateSumOfDigits(number);
+                        alert("The sum of digits of " + number + " is " + result);
+                        break;
+                    case "even-and-odd-digits-sum":
+                        let oddSum = calculateOddandEven(number, 1);
+                        let evenSum = calculateOddandEven(number, 0);
+                        alert("Sum of odd digits of " + number + " is " + oddSum + "\nSum of even digits of " + number + " is " + evenSum);
+                        break;
+                }
+                document.getElementById("number-input").value = "";
+                return;
+            }
+            
+
+        }
+        function calculateFactorial(num) {
+            let factorial = num - 1;
+            let total = num;
+            while (factorial > 1) {
+                total *= factorial;
+                factorial--; 
+            }
+            return total;
+        }
+        function calculateSumOfDigits(num) {
+            let total = 0;
+            let number = num;
+            while (number > 0){
+                total += number;
+                number--;
+            }
+            return total;
+        }
+        function calculateOddandEven(num, start) {
+            let number = num;
+            let total = 0;
+            for (let i = start; i <= number; i += 2) {
+                total += i;
+            }
+            return total;
+        }
+    </script>
+</body>
+</html>

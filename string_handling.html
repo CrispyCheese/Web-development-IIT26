@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>String handling</title>
+    <style>
+        body {
+            background-color: lightslategray;
+        }
+        .layout-column{
+            display:flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 18px;
+        }
+        .radio-options {
+            margin: 10px;
+            line-height: normal;
+        }
+    </style>
+</head>
+<body> 
+    <div class="layout-column">
+        <h1>String Handling</h1>
+        <h2>Options</h2>
+        <div class="radio-options">
+            <input type="radio" id="Get L's" name="operator-calculator" value="Get L's">
+            <label for="Get L's">Get amount of "L" characters in a string</label><br>
+            <input type="radio" id="vowel amount" name="operator-calculator" value="vowel amount">
+            <label for="vowel amount">Get the amount of vowels in a string</label><br>
+            <input type="radio" id="palindrome" name="operator-calculator" value="palindrome">
+            <label for="palindrome">Check if input is a palindrome</label><br>
+        </div>
+        <div class="calculator-row">
+            <p>Input a word or a phrase</p>
+            <input type="text" id="string-input" placeholder="Hello">
+            <button onclick="analyseString()">Get results</button>
+        </div>
+    </div>
+    <script>
+        function getNumOfLs(Pinput) {
+            let count = 0;
+            let target = Pinput.toString();
+            if (target.includes("l") || target.includes("L")){
+                for (let index = 0; index < target.length; index++) {
+                    if (target.at(index) == "l" || target.at(index) == "L"){
+                        count++;
+                    } 
+                }
+                return count;
+            }else {
+                return count;
+            }
+        }
+
+        function getNumOfVowels(Pinput) {
+            const vowels = "AaEeIiOoUuYy";
+            let count = 0;
+            let target = Pinput.toString();
+            for (let index = 0; index < target.length; index++) {
+                if (vowels.includes(target.at(index))){
+                    count++;
+                } 
+            }
+            return count;
+        }
+
+        function checkPalindrome(Pinput) {
+            let target = Pinput.toString();
+            target = target.trim();
+            let reversed = target.split("").reverse().join("");
+            if (target.toLowerCase() == reversed.toLowerCase()){
+                return ("is");
+            }else {
+                return ("is not");
+            }
+        }
+
+        function analyseString() {
+            let selectedOption = document.querySelector('input[name="operator-calculator"]:checked');
+            let result;
+            if (!selectedOption) {
+                alert("Please select an option.");
+                return;
+            }
+            let inputString = document.getElementById("string-input").value;
+            if (inputString == null || inputString == ""){
+                alert("Please enter a input a word or a phrase.");
+                document.getElementById("string-input").value = "";
+                return;
+            }else {
+                switch (selectedOption.value) {
+                    case "Get L's":
+                        result = getNumOfLs(inputString);
+                        alert(result + " \'L\' characters in the input");
+                        document.getElementById("string-input").value = "";
+                        break;
+                    case "vowel amount":
+                        result = getNumOfVowels(inputString);
+                        alert(result + " vowels in the input");
+                        document.getElementById("string-input").value = "";
+                        break;
+                    case "palindrome":
+                        result = checkPalindrome(inputString);
+                        alert(inputString + " " + result + " a palindrome");
+                        document.getElementById("string-input").value = "";
+                        break;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
